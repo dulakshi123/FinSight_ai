@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Category Classifier</title>
+</head>
+<body>
+    <input type="text" placeholder="Describe your expense" id="expenseInput">
+    <br>
+    <button onclick="classifyExpense();">Classify Expense</button>
+    <br>
+    <span id="resultDisplay"></span>
+
+    <script>
+        async function classifyExpense() {
+            const expenseDescription = document.getElementById("expenseInput").value;
+
+            if (!expenseDescription) {
+                alert("Please provide an expense description.");
+                return;
+            }
+
+            try {
+                const apiResponse = await fetch("http://127.0.0.1:8000/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ description: expenseDescription }),
+                });
+
+                if (!apiResponse.ok) {
+                    throw new Error("API request failed");
+                }
+
+                const responseData = await apiResponse.json();
+                document.getElementById("resultDisplay").innerText = `Category Result: ${responseData.category}`;
+            } catch (errorMessage) {
+                console.error("Error occurred:", errorMessage);
+                document.getElementById("resultDisplay").innerText = "Unable to classify expense category.";
+            }
+        }
+    </script>
+</body>
+</html>
